@@ -1,0 +1,11 @@
+# compiled translator (the Docker build produces its own)
+translator/algo2c
+*.o
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+.DS_Store

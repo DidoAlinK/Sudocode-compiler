@@ -1,0 +1,10 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+translator/algo2c
+*.o
+README.md
+render.yaml

@@ -1,0 +1,29 @@
+Algo Loops
+Variables:
+i : integer
+k : integer
+Begin
+For i <- 5 To 1 STEP = -1 DO
+    write(i)
+End For
+k <- 2
+For i <- 0 To 6 STEP = k DO
+    write(i)
+End For
+k <- -3
+For i <- 10 To 0 STEP = k DO
+    write(i)
+End For
+i <- 0
+While (i < 3) Do
+    i <- i + 1
+End While
+write("while", i)
+Do
+    i <- i + 1
+While (i < 2)
+write("do", i)
+Repeat
+    i <- i - 1
+Until (i <= 1)
+write("repeat", i)

@@ -1,0 +1,13 @@
+Algo Arith
+Variables:
+a : integer
+r : Real
+Begin
+write(7 div 2, 7 mod 2, 7 / 2)
+write(-7 div 2, -7 mod 2)
+a <- 5
+r <- a / 2
+write(r, a / 2 * 2, a * 2 / 4)
+write(1 / 3, 2.5 * 2, 0.1 + 0.2)
+write(2 + 3 * 4, (2 + 3) * 4, 10 - 4 - 3, 10 - (4 - 3), 20 div 3 div 2)
+write(-(-a), - a * 2)

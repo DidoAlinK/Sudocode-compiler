@@ -1,0 +1,33 @@
+Algo Logic
+Variables:
+x : integer
+y : Real
+b : boolean
+c : Character
+Begin
+Read(x, y)
+b <- (x > 3) AND (y < 2.5)
+If (b) Then
+    write("b yes")
+Else
+    write("b no")
+End If
+If (x > 3 OR x < 0 AND y > 100) Then
+    write("prec yes")
+Else
+    write("prec no")
+End If
+If ((x > 3 OR x < 0) AND y > 100) Then
+    write("paren yes")
+Else If (x = 5) Then
+    write("paren no, x is 5")
+Else
+    write("paren no")
+End If
+c <- 'q'
+b <- (c = 'q') = (x <> 5)
+If (b) Then
+    write("eq yes")
+Else
+    write("eq no")
+End If

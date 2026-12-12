@@ -1,0 +1,20 @@
+Algo Sw
+Variables:
+c : Character
+n : integer
+Begin
+Read(c)
+Switch (c)
+Case 'a':
+    write("is a")
+Case 'b':
+    write("is b")
+End Switch
+Read(n)
+Switch (n)
+Case -1:
+    write("neg")
+Case 0:
+    write("zero")
+End Switch
+write("c =", c)

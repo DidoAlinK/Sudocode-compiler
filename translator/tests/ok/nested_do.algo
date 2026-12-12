@@ -1,0 +1,14 @@
+Algo NestedDo
+Variables:
+a : integer
+b : integer
+Begin
+a <- 2
+b <- 0
+Do
+    While (a > 0) Do
+        a <- a - 1
+    End While
+    b <- b + 1
+While (b < 3)
+write(a, b)

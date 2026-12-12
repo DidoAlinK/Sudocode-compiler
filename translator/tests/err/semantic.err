@@ -1,0 +1,1 @@
+err/semantic.algo:5:1: semantic error: cannot assign Real to integer (it would lose the fraction)

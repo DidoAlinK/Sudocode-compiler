@@ -1,0 +1,24 @@
+Algo Records
+Variables:
+t : array of 3 * 2 integer
+p : Point
+q : array of 2 Point
+i : integer
+j : integer
+type Point = record:
+x : integer
+y : Real
+End Record
+Begin
+For i <- 0 To 2 DO
+    For j <- 0 To 1 DO
+        t[i][j] <- i * 10 + j
+    End For
+End For
+p.x <- t[2][1]
+p.y <- p.x / 4
+q[1].x <- p.x + 1
+q[1].y <- 0.25
+write(t[1][0], p.x, p.y, q[1].x, q[1].y)
+Read(t[0][1], q[0].y)
+write(t[0][1], q[0].y)

@@ -1,0 +1,12 @@
+Algo Sum
+Variables:
+n : integer
+i : integer
+s : integer
+Begin
+Read(n)
+s <- 0
+For i <- 1 To n DO
+    s <- s + i
+End For
+write("sum =", s)

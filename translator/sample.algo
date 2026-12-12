@@ -1,0 +1,40 @@
+Algo Demo
+Variables:
+n : integer
+i : integer
+total : real
+c : Character
+grid : array of 3 * 4 integer
+p : Point
+type Point = record:
+x : integer
+y : integer
+End Record
+Begin
+Read(n)
+total <- 0.5
+c <- 'a'
+For i <- 0 To n STEP = 2 DO
+    total <- total + i / 2
+End For
+If (total >= 10 AND n <> 0) Then
+    write("big: ", total)
+Else If (n = 3) Then
+    write("three")
+Else
+    write("small")
+End If
+While (n > 0) Do
+    n <- n - 1
+End While
+Do
+    n <- n + 1
+While (n < 5)
+Repeat
+    n <- n - 1
+Until (n = 0)
+Switch (n)
+Case 0:
+    write("zero")
+End Switch
+p.x <- grid[1][2] mod 3

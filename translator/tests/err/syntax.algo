@@ -1,0 +1,6 @@
+Algo E
+Variables:
+x : integer
+Begin
+FOR x <- 0 To 3 Do
+End For

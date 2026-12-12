@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>algo2c — Pseudocode to C</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b23; --panel-2: #1b222c; --border: #273140;
+    --text: #d9e0ea; --muted: #8b97a8; --accent: #6ea8fe;
+    --ok: #56d364; --err: #ff7b72; --busy: #e3b341;
+    --line-h: 20px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .2px; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
+  button, select {
+    font: inherit; font-size: 14px; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  button:hover:not(:disabled), select:hover { border-color: #3a4a60; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
+  main {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    padding: 12px 20px 0; align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .pane { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .pane h2 {
+    margin: 0; padding: 8px 12px; font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .editor-wrap { display: flex; height: 58vh; min-height: 320px; }
+  #gutter {
+    flex: none; width: 3.4em; overflow: hidden; text-align: right; user-select: none;
+    padding: 10px 8px 30px 0; color: #5b6778; background: #12171e; border-right: 1px solid var(--border);
+    font: 13px/var(--line-h) var(--mono);
+  }
+  #gutter .err { color: var(--err); background: rgba(255, 123, 114, .14); font-weight: 700; }
+  #editor {
+    flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent; color: var(--text);
+    font: 13px/var(--line-h) var(--mono); padding: 10px 12px; white-space: pre; overflow: auto; tab-size: 4;
+  }
+  #output {
+    margin: 0; height: 58vh; min-height: 320px; overflow: auto; padding: 10px 12px;
+    font: 13px/var(--line-h) var(--mono); white-space: pre; tab-size: 4;
+  }
+  #output.empty { color: var(--muted); font-style: italic; }
+  #output.stale { opacity: .35; }
+  .t-c { color: #6a7a8f; } .t-p { color: #82aaff; } .t-s { color: #a5d6a7; }
+  .t-k { color: #c792ea; } .t-n { color: #f78c6c; }
+  .errors { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); max-height: 25vh; overflow: auto; }
+  .errors[hidden] { display: none; }
+  .errors li + li { border-top: 1px solid var(--border); }
+  .err-item {
+    display: flex; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 0;
+    background: transparent; padding: 7px 12px; align-items: baseline;
+  }
+  .err-item:hover { background: rgba(255, 123, 114, .08); }
+  .err-item .loc { font: 13px var(--mono); color: var(--err); flex: none; }
+  .err-item .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); flex: none; }
+  .err-item .msg { font-size: 14px; }
+  .raw { padding: 8px 12px; font: 13px var(--mono); color: var(--err); white-space: pre-wrap; }
+  #statusbar { padding: 10px 20px 0; font-size: 13px; color: var(--muted); min-height: 2.2em; }
+  #status[data-kind="ok"] { color: var(--ok); }
+  #status[data-kind="err"] { color: var(--err); }
+  #status[data-kind="busy"] { color: var(--busy); }
+  details { margin: 6px 20px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+  summary { cursor: pointer; padding: 9px 12px; color: var(--muted); font-size: 14px; }
+  details pre { margin: 0; padding: 4px 16px 14px; font: 13px/1.55 var(--mono); overflow: auto; }
+  footer { padding: 14px 20px 18px; color: var(--muted); font-size: 12.5px; }
+  .hint { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>algo2c <span>· pseudocode to C</span></h1>
+  <div class="toolbar">
+    <select id="examples" aria-label="Load an example">
+      <option value="">Load example…</option>
+    </select>
+    <button id="clearBtn" type="button">Clear</button>
+    <button id="copyBtn" type="button" disabled>Copy C</button>
+    <button id="downloadBtn" type="button" disabled>Download .c</button>
+    <button id="translateBtn" type="button" class="primary" title="Ctrl/Cmd + Enter">Translate</button>
+  </div>
+</header>
+
+<main>
+  <section class="pane" aria-labelledby="inTitle">
+    <h2 id="inTitle">Pseudocode</h2>
+    <div class="editor-wrap">
+      <div id="gutter" aria-hidden="true"></div>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+                wrap="off" aria-label="Pseudocode editor"></textarea>
+    </div>
+    <ul id="errors" class="errors" hidden aria-label="Errors"></ul>
+  </section>
+
+  <section class="pane" aria-labelledby="outTitle">
+    <h2 id="outTitle">Generated C</h2>
+    <pre id="output" class="empty" tabindex="0" aria-label="Generated C code"></pre>
+  </section>
+</main>
+
+<div id="statusbar"><span id="status" role="status" aria-live="polite"></span>
+  <span class="hint"> &nbsp;·&nbsp; Ctrl/Cmd + Enter to translate &nbsp;·&nbsp; Esc then Tab leaves the editor</span></div>
+
+<details>
+  <summary>Syntax reference</summary>
+<pre>Algo Name
+Variables:
+x : integer
+t : array of 3 * 4 integer
+p : Point
+type Point = record:
+a : integer
+b : Real
+End Record
+Begin
+...statements...                 (the program ends where the text ends)
+
+Types       boolean   integer   Character   Real   array of N * M type   record types
+Assign      x &lt;- 1
+Compare     &lt;   &gt;   &lt;=   &gt;=   &lt;&gt;   =
+Logic       AND   OR
+Arithmetic  +  -  *  /  mod  div          ( / is real division; div and mod are for integers )
+Access      t[i][j]     p.a
+
+For i &lt;- 0 To n STEP = 2 DO  ...  End For
+While (cond) Do  ...  End While
+If (cond) Then  ...  Else If (cond) Then  ...  Else  ...  End If
+Do  ...  While (cond)
+Repeat  ...  Until (cond)
+Switch (x)  Case 0:  ...  End Switch
+Read(x, y)
+write("x = ", x)                 ( items are separated by a space, a newline is added at the end )
+
+Rules
+  Openers (For, While, If, Switch, Repeat, Do) are written Capitalized.
+  Every closer is "End" + the construct, with a capital E:  End For, End If, ...
+  Conditions are always inside parentheses.
+  Names cannot be C keywords (int, float, ...) or main, printf, scanf, bool, NULL, EOF.</pre>
+</details>
+
+<footer>Translation only: your code is converted to C text and is never compiled or run on the server.</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const LINE_H = 20;
+  const STORAGE_KEY = 'algo2c.source';
+
+  const EXAMPLES = {
+    average: { title: 'Average (Read, For, If)', code: `Algo Average
+Variables:
+n : integer
+i : integer
+x : Real
+s : Real
+Begin
+Read(n)
+s <- 0
+For i <- 1 To n DO
+    Read(x)
+    s <- s + x
+End For
+If (n > 0) Then
+    write("average =", s / n)
+Else
+    write("no values")
+End If
+` },
+    loops: { title: 'Loops (For step, While, Do, Repeat)', code: `Algo Loops
+Variables:
+i : integer
+k : integer
+Begin
+For i <- 10 To 0 STEP = -5 DO
+    write("for", i)
+End For
+k <- 0
+While (k < 3) Do
+    k <- k + 1
+End While
+Do
+    k <- k - 1
+While (k > 0)
+Repeat
+    k <- k + 2
+Until (k >= 5)
+write("k =", k)
+` },
+    records: { title: 'Records and arrays', code: `Algo Students
+Variables:
+grades : array of 3 * 2 integer
+best : Student
+i : integer
+j : integer
+type Student = record:
+id : integer
+avg : Real
+End Record
+Begin
+For i <- 0 To 2 DO
+    For j <- 0 To 1 DO
+        Read(grades[i][j])
+    End For
+End For
+best.id <- 0
+best.avg <- (grades[0][0] + grades[0][1]) / 2
+For i <- 1 To 2 DO
+    If ((grades[i][0] + grades[i][1]) / 2 > best.avg) Then
+        best.id <- i
+        best.avg <- (grades[i][0] + grades[i][1]) / 2
+    End If
+End For
+write("best student:", best.id, "average:", best.avg)
+` },
+    switch: { title: 'Switch and Character', code: `Algo Menu
+Variables:
+choice : Character
+n : integer
+Begin
+Read(choice)
+Switch (choice)
+Case 'a':
+    write("add")
+Case 'b':
+    write("subtract")
+End Switch
+Read(n)
+Switch (n)
+Case 1:
+    write("one")
+Case 2:
+    write("two")
+End Switch
+` },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const editor = $('editor'), gutter = $('gutter'), output = $('output');
+  const statusEl = $('status'), errorsList = $('errors'), examplesSel = $('examples');
+  const translateBtn = $('translateBtn'), copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn'), clearBtn = $('clearBtn');
+
+  let lastC = '';
+  let busy = false;
+  let errorLines = new Set();
+  let renderedCount = -1, renderedMarks = '';
+  let allowTabLeave = false;
+  let saveTimer = null;
+
+  // ---------- helpers ----------
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.dataset.kind = kind || '';
+  }
+
+  const C_TOKEN = /(\/\*[\s\S]*?\*\/)|(#include[^\n]*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|\b(typedef|struct|int|char|double|bool|void|return|if|else|for|while|do|switch|case|break)\b|\b(\d+(?:\.\d+)?)\b/g;
+
+  function highlightC(code) {
+    let html = '', last = 0, m;
+    C_TOKEN.lastIndex = 0;
+    while ((m = C_TOKEN.exec(code)) !== null) {
+      html += esc(code.slice(last, m.index));
+      const cls = m[1] ? 'c' : m[2] ? 'p' : (m[3] || m[4]) ? 's' : m[5] ? 'k' : 'n';
+      html += '<span class="t-' + cls + '">' + esc(m[0]) + '</span>';
+      last = C_TOKEN.lastIndex;
+    }
+    return html + esc(code.slice(last));
+  }
+
+  // ---------- line-number gutter ----------
+  function renderGutter() {
+    const count = editor.value.split('\n').length;
+    const marks = [...errorLines].sort((a, b) => a - b).join(',');
+    if (count === renderedCount && marks === renderedMarks) return;
+    let html = '';
+    for (let i = 1; i <= count; i++) {
+      html += '<div' + (errorLines.has(i) ? ' class="err"' : '') + '>' + i + '</div>';
+    }
+    gutter.innerHTML = html;
+    renderedCount = count;
+    renderedMarks = marks;
+    gutter.scrollTop = editor.scrollTop;
+  }
+
+  function clearMarks() {
+    if (errorLines.size) {
+      errorLines = new Set();
+      renderGutter();
+    }
+  }
+
+  // ---------- persistence ----------
+  function saveSoon() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(STORAGE_KEY, editor.value); } catch (e) { /* storage unavailable */ }
+    }, 300);
+  }
+
+  function loadSaved() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  // ---------- output state ----------
+  function resetOutput() {
+    lastC = '';
+    output.className = 'empty';
+    output.textContent = 'The generated C code will appear here.';
+    errorsList.hidden = true;
+    errorsList.replaceChildren();
+    copyBtn.disabled = true;
+    downloadBtn.disabled = true;
+    errorLines = new Set();
+    renderGutter();
+    setStatus('Ready');
+  }
+
+  function setSource(text) {
+    editor.value = text;
+    editor.scrollTop = 0;
+    renderGutter();
+    resetOutput();
+    saveSoon();
+  }
+
+  function showSuccess(c) {
+    lastC = c;
+    output.className = '';
+    output.innerHTML = highlightC(c);
+    errorLines = new Set();
+    renderGutter();
+    errorsList.hidden = true;
+    errorsList.replaceChildren();
+    copyBtn.disabled = false;
+    downloadBtn.disabled = false;
+    setStatus('Translated · ' + c.trimEnd().split('\n').length + ' lines of C', 'ok');
+  }
+
+  function showErrors(errors, raw) {
+    errorLines = new Set(errors.map((e) => e.line));
+    renderGutter();
+    if (lastC) output.classList.add('stale');
+
+    errorsList.replaceChildren();
+    for (const e of errors) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'err-item';
+      btn.addEventListener('click', () => goTo(e.line, e.col));
+      for (const [cls, text] of [['loc', e.line + ':' + e.col], ['kind', e.kind], ['msg', e.message]]) {
+        const span = document.createElement('span');
+        span.className = cls;
+        span.textContent = text;   // textContent: messages can echo the user's own text
+        btn.appendChild(span);
+      }
+      li.appendChild(btn);
+      errorsList.appendChild(li);
+    }
+    if (!errors.length && raw) {
+      const li = document.createElement('li');
+      li.className = 'raw';
+      li.textContent = raw;
+      errorsList.appendChild(li);
+    }
+    errorsList.hidden = false;
+
+    const n = errors.length || 1;
+    setStatus(n + (n === 1 ? ' error' : ' errors'), 'err');
+  }
+
+  function showFailure(message) {
+    if (lastC) output.classList.add('stale');
+    setStatus(message, 'err');
+  }
+
+  function goTo(line, col) {
+    const lines = editor.value.split('\n');
+    let offset = 0;
+    for (let i = 0; i < line - 1 && i < lines.length; i++) offset += lines[i].length + 1;
+    const pos = Math.min(offset + Math.max(col - 1, 0), editor.value.length);
+    editor.focus();
+    editor.setSelectionRange(pos, pos);
+    editor.scrollTop = Math.max(0, (line - 4) * LINE_H);
+    gutter.scrollTop = editor.scrollTop;
+  }
+
+  // ---------- translate ----------
+  async function translate() {
+    if (busy) return;
+    busy = true;
+    translateBtn.disabled = true;
+    setStatus('Translating…', 'busy');
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: editor.value }),
+        cache: 'no-store',
+        signal: ctrl.signal,
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) { /* not JSON */ }
+      if (!data) throw new Error('Unexpected response from the server (HTTP ' + res.status + ').');
+
+      if (data.ok) showSuccess(data.c);
+      else if (Array.isArray(data.errors)) showErrors(data.errors, data.raw);
+      else showFailure(data.error || 'The server returned an error (HTTP ' + res.status + ').');
+    } catch (err) {
+      if (err.name === 'AbortError') showFailure('The request timed out. Try again in a moment.');
+      else if (err.name === 'TypeError') showFailure('Could not reach the server. Check your connection and try again.');
+      else showFailure(err.message);
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      translateBtn.disabled = false;
+    }
+  }
+
+  // ---------- copy / download ----------
+  async function copyC() {
+    if (!lastC) return;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(lastC);
+      copied = true;
+    } catch (e) {
+      const tmp = document.createElement('textarea');
+      tmp.value = lastC;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { copied = document.execCommand('copy'); } catch (e2) { /* ignore */ }
+      tmp.remove();
+    }
+    const label = copyBtn.textContent;
+    copyBtn.textContent = copied ? 'Copied ✓' : 'Copy failed';
+    setTimeout(() => { copyBtn.textContent = label; }, 1500);
+  }
+
+  function downloadC() {
+    if (!lastC) return;
+    const url = URL.createObjectURL(new Blob([lastC], { type: 'text/x-csrc' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'output.c';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---------- wiring ----------
+  for (const [key, ex] of Object.entries(EXAMPLES)) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = ex.title;
+    examplesSel.appendChild(opt);
+  }
+
+  examplesSel.addEventListener('change', () => {
+    const ex = EXAMPLES[examplesSel.value];
+    examplesSel.value = '';
+    if (!ex) return;
+    const current = editor.value.trim();
+    const isExample = Object.values(EXAMPLES).some((e) => e.code.trim() === current);
+    if (current && !isExample && !confirm('Replace the current code with this example?')) return;
+    setSource(ex.code);
+  });
+
+  clearBtn.addEventListener('click', () => { setSource(''); editor.focus(); });
+  translateBtn.addEventListener('click', translate);
+  copyBtn.addEventListener('click', copyC);
+  downloadBtn.addEventListener('click', downloadC);
+
+  editor.addEventListener('input', () => { clearMarks(); renderGutter(); saveSoon(); });
+  editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
+  editor.addEventListener('blur', () => { allowTabLeave = false; });
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { allowTabLeave = true; return; }
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !allowTabLeave) {
+      e.preventDefault();
+      const inserted = typeof document.execCommand === 'function' &&
+                       document.execCommand('insertText', false, '    ');
+      if (!inserted) {
+        editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end');
+        editor.dispatchEvent(new Event('input'));
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      translate();
+    }
+  });
+
+  // ---------- start ----------
+  const saved = loadSaved();
+  setSource(saved !== null && saved !== '' ? saved : EXAMPLES.average.code);
+})();
+</script>
+</body>
+</html>

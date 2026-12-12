@@ -1,0 +1,1 @@
+err/undeclared.algo:5:1: semantic error: undeclared variable 'y'

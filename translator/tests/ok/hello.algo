@@ -1,0 +1,5 @@
+Algo Hello
+Variables:
+Begin
+write("Hello, world!")
+write("100% sure \ ok")
